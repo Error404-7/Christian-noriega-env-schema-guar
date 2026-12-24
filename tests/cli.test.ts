@@ -98,7 +98,7 @@ describe("CLI", () => {
 
   it("loads a JavaScript schema module", () => {
     const dir = mkdtempSync(join(tmpdir(), "env-schema-guard-cli-"));
-    const schemaPath = join(dir, "schema.js");
+    const schemaPath = join(dir, "schema.mjs");
     const envPath = join(dir, ".env");
     writeFileSync(
       schemaPath,
@@ -115,6 +115,27 @@ export default defineSchema({
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, /NAME=from-module/);
     assert.match(result.stdout, /PORT=3000/);
+  });
+
+  it("loads a .js schema module from an ESM package", () => {
+    const dir = mkdtempSync(join(tmpdir(), "env-schema-guard-cli-"));
+    const schemaPath = join(dir, "schema.js");
+    const envPath = join(dir, ".env");
+    writeFileSync(join(dir, "package.json"), JSON.stringify({ type: "module" }));
+    writeFileSync(
+      schemaPath,
+      `import { defineSchema, port, string } from ${JSON.stringify(pathToFileURL(join(root, "dist", "index.js")).href)};
+export const schema = defineSchema({
+  PORT: port().default(3000),
+  NAME: string(),
+});
+`,
+    );
+    writeFileSync(envPath, "NAME=from-js\n");
+
+    const result = runCli(["check", "--schema", schemaPath, "--env", envPath]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /NAME=from-js/);
   });
 
   it("generates a .env.example file", () => {

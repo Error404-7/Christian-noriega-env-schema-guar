@@ -136,8 +136,17 @@ async function loadSchema(schemaPath: string): Promise<Schema> {
     return resolveSchema(parsed);
   }
 
-  const module = (await import(pathToFileURL(absolute).href)) as Record<string, unknown>;
-  const candidate = module.default ?? module.schema ?? module.envSchema;
+  let loaded: Record<string, unknown>;
+  try {
+    loaded = (await import(pathToFileURL(absolute).href)) as Record<string, unknown>;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(
+      `Failed to load schema module ${schemaPath}: ${message}. Use a JSON schema, an .mjs file, or a .js file in a package with "type": "module".`,
+    );
+  }
+
+  const candidate = loaded.default ?? loaded.schema ?? loaded.envSchema;
   if (candidate === undefined) {
     throw new Error(
       `Schema module ${schemaPath} must export a schema as default, "schema", or "envSchema"`,

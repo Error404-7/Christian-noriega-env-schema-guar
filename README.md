@@ -145,7 +145,7 @@ npx env-schema-guard example --schema ./env.schema.json
 npx env-schema-guard example --schema ./examples/schema.json --out .env.example
 ```
 
-Schema modules (`.js`, `.mjs`, or `.ts` on Node versions that can import TypeScript) must export the schema as `default`, `schema`, or `envSchema`.
+Schema modules must export the schema as `default`, `schema`, or `envSchema`. Use `.mjs`, or `.js` in a package with `"type": "module"`. `.ts` schemas work on Node versions that can import TypeScript. JSON schemas work on every supported Node version.
 
 JSON schemas are objects keyed by variable name:
 
